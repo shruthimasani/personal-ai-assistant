@@ -5,6 +5,47 @@ import axios from 'axios';
 // The base URL of our FastAPI backend.
 const API_URL = 'http://localhost:8000/auth/';
 
+// Create axios instance for auth
+const authAxios = axios.create({
+  baseURL: API_URL,
+  timeout: 5000, // 5 seconds timeout
+});
+
+// Add response interceptor for error handling
+authAxios.interceptors.response.use(
+  (response) => response,
+  async (error) => {
+    const originalRequest = error.config;
+
+    // If error is 401 and we haven't tried to refresh token yet
+    if (error.response.status === 401 && !originalRequest._retry) {
+      originalRequest._retry = true;
+
+      try {
+        const user = JSON.parse(localStorage.getItem('user'));
+        if (user && user.refresh_token) {
+          const response = await authAxios.post('refresh', {
+            refresh_token: user.refresh_token,
+          });
+          
+          if (response.data.access_token) {
+            // Update stored tokens
+            authService.storeTokens(response.data);
+            // Retry original request with new token
+            originalRequest.headers['Authorization'] = 'Bearer ' + response.data.access_token;
+            return axios(originalRequest);
+          }
+        }
+      } catch (refreshError) {
+        // If refresh fails, logout user
+        authService.logout();
+        throw refreshError;
+      }
+    }
+    return Promise.reject(error);
+  }
+);
+
 /**
  * A service object for handling authentication-related API calls.
  */
