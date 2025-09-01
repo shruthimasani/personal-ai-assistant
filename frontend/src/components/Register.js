@@ -1,7 +1,188 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import authService from '../services/auth';
-import '../styles/RegistrationForm.css';
+
+const internalStyles = `
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap');
+
+:root {
+    --primary-color: #6a5acd;
+    --primary-color-light: #8979e0;
+    --background-color: #ffffff; /* page background */
+    --surface-color: rgba(255, 255, 255, 0.1); /* glass effect */
+    --text-color: #0d0c22;
+    --text-muted-color: #555;
+    --error-color: #ff5252;
+    --success-color: #4caf50;
+    --border-color: rgba(0, 0, 0, 0.1);
+}
+
+.registration-container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 90vh;
+    width: 100%;
+    background-color: rgba(235, 232, 232, 1); /* semi-transparent white background */
+    padding: 20px;
+    position: relative;
+}
+
+.registration-card {
+    width: 500px;
+    max-width: 90%;
+    background-color: var(--surface-color);
+    padding: 40px;
+    border-radius: 16px;
+    border: 1px solid var(--border-color);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    box-shadow: 0 8px 32px 0 rgba(0,0,0,0.37);
+    text-align: center;
+    position: relative;
+}
+
+.registration-title {
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: var(--text-color);
+    margin-bottom: 8px;
+    background: linear-gradient(90deg, var(--primary-color), var(--primary-color-light));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.registration-subtitle {
+    color: var(--text-muted-color);
+    margin-bottom: 24px;
+}
+
+.message-container {
+    padding: 12px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    font-size: 0.9rem;
+}
+
+.message-error {
+    background-color: rgba(255, 82, 82, 0.1);
+    color: var(--error-color);
+    border: 1px solid var(--error-color);
+}
+
+.message-success {
+    background-color: rgba(76, 175, 80, 0.1);
+    color: var(--success-color);
+    border: 1px solid var(--success-color);
+}
+
+.registration-form {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.form-group {
+    text-align: left;
+}
+
+.form-label {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 0.9rem;
+    color: var(--text-muted-color);
+}
+
+.form-input {
+    width: 100%;
+    padding: 14px;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    background-color: rgba(255, 255, 255, 0.3);
+    color: var(--text-color);
+    font-size: 1rem;
+    transition: all 0.2s ease-in-out;
+}
+
+.form-input::placeholder {
+    color: var(--text-muted-color);
+}
+
+.form-input:focus {
+    outline: none;
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 3px rgba(106,90,205,0.3);
+}
+
+.password-input-container {
+    position: relative;
+}
+
+.password-toggle {
+    position: absolute;
+    top: 50%;
+    right: 15px;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--text-muted-color);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+}
+
+.password-toggle:hover {
+    color: var(--primary-color);
+}
+
+.password-input-container .form-input {
+    padding-right: 45px;
+}
+
+.submit-button {
+    padding: 15px;
+    border: none;
+    border-radius: 8px;
+    background: linear-gradient(90deg, var(--primary-color), var(--primary-color-light));
+    background-size: 200% auto;
+    color: white;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.submit-button:hover:not(:disabled) {
+    background-position: right center;
+    box-shadow: 0 4px 15px 0 rgba(106, 90, 205, 0.4);
+    transform: translateY(-2px);
+}
+
+.submit-button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.form-switch-link {
+    margin-top: 24px;
+    font-size: 0.9rem;
+    color: var(--text-muted-color);
+}
+
+.form-switch-link a {
+    color: var(--primary-color-light);
+    text-decoration: none;
+    font-weight: 500;
+    transition: color 0.2s ease;
+}
+
+.form-switch-link a:hover {
+    text-decoration: underline;
+    color: #a496f2;
+}
+`;
 
 const Register = () => {
     const [email, setEmail] = useState('');
@@ -40,38 +221,31 @@ const Register = () => {
     };
 
     return (
-        <div className="registration-container">
-            <div className="registration-card">
-                <h2 className="registration-title">
-                    Create Account
-                </h2>
-                <p className="registration-subtitle">
-                    Join us today and start your journey
-                </p>
-                
-                <form className="registration-form" onSubmit={handleRegister}>
-                    <div className="form-group">
-                        <label htmlFor="email" className="form-label">
-                            Email Address
-                        </label>
-                        <input
-                            id="email"
-                            name="email"
-                            type="email"
-                            autoComplete="email"
-                            required
-                            className="form-input"
-                            placeholder="Enter your email"
-                            value={email}
-                            onChange={(e) => setEmail(e.target.value)}
-                        />
-                    </div>
+        <>
+            <style>{internalStyles}</style>
+            <div className="registration-container">
+                <div className="registration-card">
+                    <h2 className="registration-title">Create Account</h2>
+                    <p className="registration-subtitle">Join us today and start your journey</p>
                     
-                    <div className="form-group">
-                        <label htmlFor="password" className="form-label">
-                            Password
-                        </label>
-                        <div className="password-input-container">
+                    <form className="registration-form" onSubmit={handleRegister}>
+                        <div className="form-group">
+                            <label htmlFor="email" className="form-label">Email Address</label>
+                            <input
+                                id="email"
+                                name="email"
+                                type="email"
+                                autoComplete="email"
+                                required
+                                className="form-input"
+                                placeholder="Enter your email"
+                                value={email}
+                                onChange={(e) => setEmail(e.target.value)}
+                            />
+                        </div>
+                        
+                        <div className="form-group password-input-container">
+                            <label htmlFor="password" className="form-label">Password</label>
                             <input
                                 id="password"
                                 name="password"
@@ -89,53 +263,30 @@ const Register = () => {
                                 onClick={togglePasswordVisibility}
                                 aria-label={showPassword ? 'Hide password' : 'Show password'}
                             >
-                                <svg
-                                    xmlns="http://www.w3.org/2000/svg"
-                                    width="20"
-                                    height="20"
-                                    viewBox="0 0 24 24"
-                                    fill="none"
-                                    stroke="currentColor"
-                                    strokeWidth="2"
-                                    strokeLinecap="round"
-                                    strokeLinejoin="round"
-                                    className={showPassword ? 'eye-icon' : 'eye-off-icon'}
-                                >
-                                    {showPassword ? (
-                                        <>
-                                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-                                            <circle cx="12" cy="12" r="3"></circle>
-                                        </>
-                                    ) : (
-                                        <>
-                                            <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
-                                            <line x1="1" y1="1" x2="23" y2="23"></line>
-                                        </>
-                                    )}
-                                </svg>
+                                {showPassword ? '👁️' : '🙈'}
                             </button>
                         </div>
-                    </div>
-                    
-                    {message && (
-                        <div className={`message-container ${successful ? 'message-success' : 'message-error'}`}>
-                            {message}
-                        </div>
-                    )}
-                    
-                    <button
-                        type="submit"
-                        className="submit-button"
-                        disabled={isLoading}
-                    >
-                        {isLoading ? 'Creating Account...' : 'Sign Up'}
-                    </button>
-                </form>
-                <p className="form-switch-link">
-                    Already have an account? <Link to="/login">Sign In</Link>
-                </p>
+                        
+                        {message && (
+                            <div className={`message-container ${successful ? 'message-success' : 'message-error'}`}>
+                                {message}
+                            </div>
+                        )}
+                        
+                        <button
+                            type="submit"
+                            className="submit-button"
+                            disabled={isLoading}
+                        >
+                            {isLoading ? 'Creating Account...' : 'Sign Up'}
+                        </button>
+                    </form>
+                    <p className="form-switch-link">
+                        Already have an account? <Link to="/login">Sign In</Link>
+                    </p>
+                </div>
             </div>
-        </div>
+        </>
     );
 };
 
